@@ -2,30 +2,31 @@ import argparse
 import os
 import sys
 import struct
-import subprocess
 
 import rarezip as rz
+
+
+def get_aligned_length(length, alignment):
+    if alignment <= 1:
+        return length
+    return length + (-length % alignment)
+
 
 def compress_files(files, indir, outdir, initial_offset, alignment, level):
     offsets = []
     offset = initial_offset
-    output_buffer = bytearray(8192)
     for file in files:
         # slow, but will suffice until we have a python library that matches
         compressed = rz.compress_file(f"{indir}/{file}", level=level)
         if compressed is None:
-            print("ERROR calling gzip", res)
-            break
+            raise RuntimeError(f"ERROR calling gzip for {file}")
 
-        compressed_length = len(compressed)
-        # copy into buffer
-        for i in range(compressed_length):
-            output_buffer[i] = compressed[i]
+        compressed_length = get_aligned_length(len(compressed), alignment)
         # write gzip file
         with open(f"{outdir}/{file}.gz", "wb") as o:
-            if alignment > 1:
-                compressed_length += compressed_length % alignment
-            o.write(output_buffer[:compressed_length])
+            o.write(compressed)
+            if compressed_length > len(compressed):
+                o.write(bytes(compressed_length - len(compressed)))
 
         offsets.append(offset)
         offset += compressed_length

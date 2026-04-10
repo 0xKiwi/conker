@@ -27,6 +27,12 @@ LD      = $(CROSS)ld
 OBJCOPY = $(CROSS)objcopy
 PYTHON  = python3
 
+ifeq ($(shell uname -s),Darwin)
+SHA1 := shasum -a 1
+else
+SHA1 := sha1sum
+endif
+
 LD_SCRIPT = $(BASENAME).ld
 LDFLAGS   = -T $(BUILD_DIR)/$(LD_SCRIPT) -Map $(TARGET).map --no-check-sections
 
@@ -60,23 +66,23 @@ extract: check $(GAME_DIR)/$(BASENAME).$(VERSION).bin
 decompress: $(EXTRACT_DIR)/00000000.bin
 
 verify: $(TARGET).z64
-	@echo "$$(cat $(BASENAME).$(VERSION).sha1)  $<" | sha1sum --check
+	@echo "$$(cat $(BASENAME).$(VERSION).sha1)  $<" | $(SHA1) --check
 
 ### Recipes
 
-$(BUILD_DIR)/$(LD_SCRIPT): $(LD_SCRIPT)
+$(BUILD_DIR)/$(LD_SCRIPT): $(LD_SCRIPT) | dirs
 	$(CPP) -P -DBUILD_DIR=$(BUILD_DIR) -o $@ $<
 
-$(TARGET).elf: $(O_FILES) $(BUILD_DIR)/$(LD_SCRIPT)
+$(TARGET).elf: $(O_FILES) $(BUILD_DIR)/$(LD_SCRIPT) | dirs
 	@$(LD) $(LDFLAGS) -o $@
 
-$(BUILD_DIR)/%.bin.o: %.bin
+$(BUILD_DIR)/%.bin.o: %.bin | dirs
 	$(LD) -r -b binary -o $@ $<
 
-$(TARGET).bin: $(TARGET).elf
+$(TARGET).bin: $(TARGET).elf | dirs
 	$(OBJCOPY) $(OBJCOPYFLAGS) -O binary $< $@
 
-$(TARGET).z64: $(TARGET).bin
+$(TARGET).z64: $(TARGET).bin | dirs
 	@cp $< $@
 
 # combine
@@ -99,7 +105,7 @@ $(BIN_DIR)/game.$(VERSION).rzip.bin: $(BASENAME).$(VERSION).yaml
 endif
 
 .baserom.$(VERSION).ok: baserom.$(VERSION).z64
-	@echo "$$(cat $(BASENAME).$(VERSION).sha1)  $<" | sha1sum --check
+	@echo "$$(cat $(BASENAME).$(VERSION).sha1)  $<" | $(SHA1) --check
 	@touch $@
 
 $(EXTRACT_DIR)/00000000.bin:

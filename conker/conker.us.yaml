@@ -208,6 +208,8 @@ segments:
       - [0x290D0, data] # could be larger/smaller
 
       - [0x2BF20, rodata]
+      - [0x2BF80, rodata]
+      - [0x2BFC0, rodata]
       - [0x2C080, rodata]
       - [0x2C0A0, rodata]
       - [0x2C0C0, rodata]
@@ -451,7 +453,9 @@ segments:
       - [0xD5650, asm]
       - [0xD70F0, asm]
       - [0xD7980, asm]
+      - [0xD7E50, asm]
       - [0xD86a0, asm]
+      - [0xD9E70, asm]
       - [0xDac20, asm] # syscall
       - [0xDac30, asm]
       - [0xDad60, asm]
@@ -978,6 +982,7 @@ segments:
       - [0x234C10, rodata]
       - [0x234CB0, rodata]
       - [0x236430, rodata]
+      - [0x2364F0, rodata]
       - [0x2365B0, rodata]
       - [0x2367E0, rodata]
       - [0x23A490, rodata]

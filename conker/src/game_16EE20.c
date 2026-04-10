@@ -3,6 +3,9 @@
 #include "functions.h"
 #include "variables.h"
 
+extern f32 D_800A5624;
+extern f32 D_800A5628;
+
 
 void func_15141970(struct37 *arg0) {
     func_1514EDF0(arg0, arg0->unk2C);
@@ -95,17 +98,39 @@ s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142838.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142914.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_151429E0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142A5C.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142A80.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142AC0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142B04.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142B44.s")
+s32 func_15142A5C(void *arg0) {
+    void *temp_v0 = *(void **)((u8 *)arg0 + 0x2D0);
+
+    if (*(s16 *)((u8 *)temp_v0 + 0x3C) > 0) {
+        return 1;
+    }
+    return 0;
+}
+f32 func_15142A80(f32 arg0) {
+    return ((1.0f - arg0) * (arg0 - 2.0f) * arg0) * D_800A5624;
+}
+
+f32 func_15142AC0(f32 arg0) {
+    return ((arg0 + 1.0f) * (arg0 - 1.0f) * (arg0 - 2.0f)) * 0.5f;
+}
+
+f32 func_15142B04(f32 arg0) {
+    return ((2.0f - arg0) * (arg0 + 1.0f) * arg0) * 0.5f;
+}
+
+f32 func_15142B44(f32 arg0) {
+    return ((arg0 + 1.0f) * (arg0 - 1.0f) * arg0) * D_800A5628;
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142B7C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142C10.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142CF0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142E24.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15142FBC.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143044.s")
+s32 func_15143044(u8 arg0, s32 arg1) {
+    return (s16) (0x7FFF - arg0);
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_1514306C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143134.s")
 
@@ -165,7 +190,13 @@ s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_151436B4.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_1514373C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143794.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143834.s")
+
+void func_15143794(s16 arg0, s16 arg1, f32 arg2);
+
+void func_15143834(s16 arg0, s16 arg1, f32 arg2) {
+    func_15143794(arg0, arg1, arg2);
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143874.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_151438D8.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143D18.s")
@@ -175,8 +206,35 @@ s32 func_15143E08(struct127 *arg0) {
     return (((s32) arg0->unk7A >> 8) + 64) & 0xFF;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143E24.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143E64.s")
+typedef struct {
+    u8 pad00[0x12];
+    s16 unk12;
+} ScratchStruct15143E24Sub;
+
+typedef struct {
+    u8 pad00[0x7A];
+    u16 unk7A;
+    u8 pad7C[0x31C - 0x7C];
+    ScratchStruct15143E24Sub *unk31C;
+} ScratchStruct15143E24Main;
+
+s32 func_15143E24(ScratchStruct15143E24Main *arg0) {
+    ScratchStruct15143E24Sub *temp_v1 = arg0->unk31C;
+
+    if (temp_v1 != NULL) {
+        return (s16) ((arg0->unk7A - temp_v1->unk12) >> 8);
+    }
+    return (s16) (arg0->unk7A >> 8);
+}
+
+f32 func_15143E64(f32 *arg0) {
+    f32 temp_f2 = arg0[0];
+    f32 temp_f12 = arg0[1];
+    f32 temp_f14 = arg0[2];
+
+    return sqrtf((temp_f2 * temp_f2) + (temp_f12 * temp_f12) + (temp_f14 * temp_f14));
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15143E94.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_1514401C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_151441A4.s")
@@ -188,9 +246,27 @@ s32 func_15143E08(struct127 *arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_1514470C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15144A74.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15144AA8.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15144B34.s")
+struct17 *func_15144B34(s32 arg0) {
+    return &D_800DBFF0[arg0].unk2F8;
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15144B68.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15144BC8.s")
+f32 func_15144BC8(f32 arg0) {
+    f32 temp_f0 = 360.0f;
+    f32 temp_f2 = arg0;
+
+    if (temp_f0 < arg0) {
+        do {
+            temp_f2 -= temp_f0;
+        } while (temp_f0 < temp_f2);
+    }
+    if (temp_f2 < 0.0f) {
+        do {
+            temp_f2 += temp_f0;
+        } while (temp_f2 < 0.0f);
+    }
+    return temp_f2;
+}
 
 s32 func_15144C2C(s16 arg0) {
     s16 tmp1 = arg0;
