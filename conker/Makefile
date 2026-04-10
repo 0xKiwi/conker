@@ -74,6 +74,12 @@ OBJDUMP = $(CROSS)objdump
 OBJCOPY = $(CROSS)objcopy
 PYTHON  = python3
 
+ifeq ($(shell uname -s),Darwin)
+SHA1 := shasum -a 1
+else
+SHA1 := sha1sum
+endif
+
 RZIP    := $(PYTHON) ../tools/rarezip.py
 RZIPDIR := $(PYTHON) ../tools/compress_dir.py
 SPLIT := split -b 4096 -d --additional-suffix=.bin --suffix-length=4
@@ -197,18 +203,24 @@ $(TARGET).elf: $(O_FILES) $(BUILD_DIR)/$(LD_SCRIPT) $(GLOBAL_ASM_O_FILES)
 	$(LD) $(LDFLAGS) -o $@
 
 ifndef PERMUTER
-$(GLOBAL_ASM_O_FILES): $(BUILD_DIR)/%.c.o: %.c include/variables.h include/structs.h include/functions.h
-	$(PYTHON) $(ASM_PROCESSOR_DIR)/asm_processor.py $(OPT_FLAGS) $< > $(BUILD_DIR)/$<
-	$(CC) -c -32 $(CFLAGS) $(OPT_FLAGS) $(LOOP_UNROLL) $(MIPSBIT) -o $@ $(BUILD_DIR)/$<
-	$(PYTHON) $(ASM_PROCESSOR_DIR)/asm_processor.py $(OPT_FLAGS) $< --post-process $@ \
-		--assembler "$(AS) $(ASFLAGS)" --asm-prelude $(ASM_PROCESSOR_DIR)/prelude.inc
+define COMPILE_GLOBAL_ASM
+$(BUILD_DIR)/$(1:.c=.c.o): $(1) include/variables.h include/structs.h include/functions.h $(ASM_PROCESSOR_DIR)/asm_processor.py $(ASM_PROCESSOR_DIR)/prelude.inc $(shell awk -F'"' '/^#pragma GLOBAL_ASM/ {print $$2}' $(1))
+	$$(PYTHON) $$(ASM_PROCESSOR_DIR)/asm_processor.py $$(OPT_FLAGS) $$< > $$(BUILD_DIR)/$$<
+	$$(CC) -c -32 $$(CFLAGS) $$(OPT_FLAGS) $$(LOOP_UNROLL) $$(MIPSBIT) -o $$@ $$(BUILD_DIR)/$$<
+	$$(PYTHON) $$(ASM_PROCESSOR_DIR)/asm_processor.py $$(OPT_FLAGS) $$< --post-process $$@ \
+		--assembler "$$(AS) $$(ASFLAGS)" --asm-prelude $$(ASM_PROCESSOR_DIR)/prelude.inc
+endef
+
+$(foreach file,$(GLOBAL_ASM_C_FILES),$(eval $(call COMPILE_GLOBAL_ASM,$(file))))
 endif
 
 $(BUILD_DIR)/%.c.o: %.c
 	$(CC) -c -32 $(CFLAGS) $(OPT_FLAGS) $(MIPSBIT) -o $@ $<
 
 $(BUILD_DIR)/%.s.o: %.s
-	$(AS) $(ASFLAGS) -o $@ $<
+	# Recent spimdisasm emits "nonmatching" metadata lines that GNU as cannot parse.
+	sed '/^nonmatching /d' $< > $(BUILD_DIR)/$*.s
+	$(AS) $(ASFLAGS) -o $@ $(BUILD_DIR)/$*.s
 
 $(BUILD_DIR)/%.bin.o: %.bin
 	$(LD) -r -b binary -o $@ $<
@@ -221,7 +233,7 @@ $(BUILD_DIR)/splat: check $(BASENAME).$(VERSION).yaml
 	$(PYTHON) ../tools/n64splat/split.py $(BASENAME).$(VERSION).yaml
 
 %.ok: %.bin
-	@echo "$$(cat $(BASENAME).$(VERSION).sha1)  $<" | sha1sum --check
+	@echo "$$(cat $(BASENAME).$(VERSION).sha1)  $<" | $(SHA1) --check
 	@touch $@
 
 conker.$(VERSION).bin:
